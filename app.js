@@ -17,7 +17,8 @@ const brl = (centavos) => moeda.format(centavos / 100);
 let estado = carregar();
 const agora = new Date();
 let vis = { ano: agora.getFullYear(), mes: agora.getMonth() };  // mês exibido na tela "Mês"
-let anoResumo = agora.getFullYear();
+let anoResumo = agora.getFullYear();]
+let filtro = 'todos';   // 'todos', 'in' ou 'out'
 let telaAtual = 'lancar';
 
 function carregar() {
@@ -145,14 +146,15 @@ function renderMes() {
   const ul = $('lista');
   ul.replaceChildren();
   $('vazio').hidden = itens.length > 0;
+  $('vazio').textContent = filtro === 'in' ? 'Nenhuma entrada neste mês.'
+                       : filtro === 'out' ? 'Nenhuma despesa neste mês.'
+                       : 'Nenhum lançamento neste mês.';
 
-  for (const l of itens) {
-    const li = el('li', l.tipo === 'in' ? 'in' : 'out');
-    const btn = el('button', 'x', '✕');
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Excluir lançamento');
-    btn.addEventListener('click', () => excluir(l.id));
-    li.append(
+const itens = estado.lancamentos
+  .filter((l) => l.data.slice(0, 7) === p)
+  .filter((l) => filtro === 'todos' || l.tipo === filtro)
+  .sort((a, b) => a.data.localeCompare(b.data) || String(a.id).localeCompare(String(b.id)));
+    (
       el('span', 'dia', l.data.slice(8, 10) + '/' + l.data.slice(5, 7)),
       el('span', 'desc', l.desc),
       el('span', 'val', (l.tipo === 'in' ? '+ ' : '− ') + brl(l.valor)),
@@ -344,6 +346,18 @@ $('exportar').addEventListener('click', exportar);
 $('importar').addEventListener('change', (ev) => {
   if (ev.target.files[0]) importar(ev.target.files[0]);
   ev.target.value = '';
+});
+document.querySelectorAll('.filtros button').forEach((b) => {
+  b.addEventListener('click', () => {
+    filtro = b.dataset.filtro;
+    document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('ativa', x === b));
+    renderMes();
+  });document.querySelectorAll('.filtros button').forEach((b) => {
+  b.addEventListener('click', () => {
+    filtro = b.dataset.filtro;
+    document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('ativa', x === b));
+    renderMes();
+  });
 });
 window.addEventListener('resize', () => { if (telaAtual === 'resumo') renderResumo(); });
 
