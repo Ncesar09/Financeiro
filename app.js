@@ -17,7 +17,7 @@ const brl = (centavos) => moeda.format(centavos / 100);
 let estado = carregar();
 const agora = new Date();
 let vis = { ano: agora.getFullYear(), mes: agora.getMonth() };  // mês exibido na tela "Mês"
-let anoResumo = agora.getFullYear();]
+let anoResumo = agora.getFullYear();
 let filtro = 'todos';   // 'todos', 'in' ou 'out'
 let telaAtual = 'lancar';
 
@@ -141,20 +141,23 @@ function renderMes() {
   const p = prefixo(vis.ano, vis.mes);
   const itens = estado.lancamentos
     .filter((l) => l.data.slice(0, 7) === p)
+    .filter((l) => filtro === 'todos' || l.tipo === filtro)
     .sort((a, b) => a.data.localeCompare(b.data) || String(a.id).localeCompare(String(b.id)));
 
   const ul = $('lista');
   ul.replaceChildren();
   $('vazio').hidden = itens.length > 0;
   $('vazio').textContent = filtro === 'in' ? 'Nenhuma entrada neste mês.'
-                       : filtro === 'out' ? 'Nenhuma despesa neste mês.'
-                       : 'Nenhum lançamento neste mês.';
+                         : filtro === 'out' ? 'Nenhuma despesa neste mês.'
+                         : 'Nenhum lançamento neste mês.';
 
-const itens = estado.lancamentos
-  .filter((l) => l.data.slice(0, 7) === p)
-  .filter((l) => filtro === 'todos' || l.tipo === filtro)
-  .sort((a, b) => a.data.localeCompare(b.data) || String(a.id).localeCompare(String(b.id)));
-    (
+  for (const l of itens) {
+    const li = el('li', l.tipo === 'in' ? 'in' : 'out');
+    const btn = el('button', 'x', '✕');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Excluir lançamento');
+    btn.addEventListener('click', () => excluir(l.id));
+    li.append(
       el('span', 'dia', l.data.slice(8, 10) + '/' + l.data.slice(5, 7)),
       el('span', 'desc', l.desc),
       el('span', 'val', (l.tipo === 'in' ? '+ ' : '− ') + brl(l.valor)),
@@ -265,7 +268,6 @@ function renderAjustes() {
   $('contagem').textContent = n + (n === 1 ? ' lançamento guardado neste aparelho.' : ' lançamentos guardados neste aparelho.');
 }
 
-function exportar() {
 function baixar(arquivo) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(arquivo);
@@ -274,21 +276,6 @@ function baixar(arquivo) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  function exportarCSV() {
-  const linhas = ['Data;Tipo;Descrição;Valor'];
-  [...estado.lancamentos]
-    .sort((a, b) => a.data.localeCompare(b.data))
-    .forEach((l) => {
-      linhas.push([
-        l.data.split('-').reverse().join('/'),
-        l.tipo === 'in' ? 'Entrada' : 'Despesa',
-        '"' + l.desc.replace(/"/g, '""') + '"',
-        (l.valor / 100).toFixed(2).replace('.', ',')
-      ].join(';'));
-    });
-  baixar(new File(['\uFEFF' + linhas.join('\r\n')], 'lancamentos-' + dataHoje() + '.csv', { type: 'text/csv' }));
-}
-$('exportar-csv').addEventListener('click', exportarCSV);
 }
 
 function exportar() {
@@ -303,6 +290,20 @@ function exportar() {
     baixar(arquivo);
   }
 }
+
+function exportarCSV() {
+  const linhas = ['Data;Tipo;Descrição;Valor'];
+  [...estado.lancamentos]
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .forEach((l) => {
+      linhas.push([
+        l.data.split('-').reverse().join('/'),
+        l.tipo === 'in' ? 'Entrada' : 'Despesa',
+        '"' + l.desc.replace(/"/g, '""') + '"',
+        (l.valor / 100).toFixed(2).replace('.', ',')
+      ].join(';'));
+    });
+  baixar(new File(['\uFEFF' + linhas.join('\r\n')], 'lancamentos-' + dataHoje() + '.csv', { type: 'text/csv' }));
 }
 
 function importar(arquivo) {
@@ -343,16 +344,12 @@ $('salvar-saldo').addEventListener('click', () => {
   if (salvar()) alert('Saldo inicial salvo!');
 });
 $('exportar').addEventListener('click', exportar);
+if ($('exportar-csv')) $('exportar-csv').addEventListener('click', exportarCSV);   // só funciona se o botão existir no index.html
 $('importar').addEventListener('change', (ev) => {
   if (ev.target.files[0]) importar(ev.target.files[0]);
   ev.target.value = '';
 });
 document.querySelectorAll('.filtros button').forEach((b) => {
-  b.addEventListener('click', () => {
-    filtro = b.dataset.filtro;
-    document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('ativa', x === b));
-    renderMes();
-  });document.querySelectorAll('.filtros button').forEach((b) => {
   b.addEventListener('click', () => {
     filtro = b.dataset.filtro;
     document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('ativa', x === b));
@@ -367,15 +364,19 @@ mostrarTela('lancar');
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => { /* sem modo offline, o app segue funcionando */ });
-  /* ===== Botão de instalar ===== */
+}
+
+/* ===== Botão de instalar ===== */
 let promptInstalar = null;
 const jaInstalado = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let marcadoInstalado = false;
+try { marcadoInstalado = localStorage.getItem('fismo.instalado') === '1'; } catch (e) { /* ignora */ }
 
 // Android (Chrome): mostra o botão quando o app puder ser instalado
 window.addEventListener('beforeinstallprompt', (ev) => {
   ev.preventDefault();
   promptInstalar = ev;
-  if (!jaInstalado) $('instalar').hidden = false;
+  if (!jaInstalado && !marcadoInstalado) $('instalar').hidden = false;
 });
 
 $('instalar').addEventListener('click', async () => {
@@ -386,12 +387,14 @@ $('instalar').addEventListener('click', async () => {
   $('instalar').hidden = true;
 });
 
-window.addEventListener('appinstalled', () => { $('instalar').hidden = true; });
+window.addEventListener('appinstalled', () => {
+  try { localStorage.setItem('fismo.instalado', '1'); } catch (e) { /* ignora */ }
+  $('instalar').hidden = true;
+});
 
 // iPhone: não existe botão automático, então mostra a instrução
 if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !jaInstalado) {
   const ajuda = $('ajuda-instalar');
   ajuda.textContent = 'Para instalar: toque em Compartilhar e depois em Adicionar à Tela de Início.';
   ajuda.hidden = false;
-}
 }
