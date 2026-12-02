@@ -349,11 +349,27 @@ $('importar').addEventListener('change', (ev) => {
   if (ev.target.files[0]) importar(ev.target.files[0]);
   ev.target.value = '';
 });
+/* Filtro da lista do mês: usado pelos botões (Todos/Entradas/Despesas) e pelos cartões Entradas/Saídas */
+function definirFiltro(valor) {
+  filtro = valor;
+  document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('ativa', x.dataset.filtro === filtro));
+  document.querySelectorAll('.cartao[data-filtro]').forEach((c) => c.classList.toggle('selecionado', c.dataset.filtro === filtro));
+  renderMes();
+}
+
 document.querySelectorAll('.filtros button').forEach((b) => {
-  b.addEventListener('click', () => {
-    filtro = b.dataset.filtro;
-    document.querySelectorAll('.filtros button').forEach((x) => x.classList.toggle('ativa', x === b));
-    renderMes();
+  b.addEventListener('click', () => definirFiltro(b.dataset.filtro));
+});
+
+// Tocar no cartão Entradas ou Saídas filtra a lista; tocar de novo volta para Todos
+document.querySelectorAll('.cartao[data-filtro]').forEach((c) => {
+  const acionar = () => {
+    definirFiltro(filtro === c.dataset.filtro ? 'todos' : c.dataset.filtro);
+    document.querySelector('.filtros').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  c.addEventListener('click', acionar);
+  c.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); acionar(); }
   });
 });
 window.addEventListener('resize', () => { if (telaAtual === 'resumo') renderResumo(); });
