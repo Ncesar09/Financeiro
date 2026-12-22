@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
- <meta name="theme-color" content="#6a2c91">
+  <meta name="theme-color" content="#6a2c91">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -54,10 +54,10 @@
         <div class="cartao"><small>Saldo final</small><strong id="m-fim"></strong></div>
       </div>
       <div class="filtros" role="group" aria-label="Filtrar lançamentos">
-  <button type="button" data-filtro="todos" class="ativa">Todos</button>
-  <button type="button" data-filtro="in">Entradas</button>
-  <button type="button" data-filtro="out">Despesas</button>
-</div>
+        <button type="button" data-filtro="todos" class="ativa">Todos</button>
+        <button type="button" data-filtro="in">Entradas</button>
+        <button type="button" data-filtro="out">Despesas</button>
+      </div>
       <ul id="lista"></ul>
       <p id="vazio" class="vazio" hidden>Nenhum lançamento neste mês.</p>
     </section>
@@ -87,9 +87,10 @@
         <input type="text" id="saldo-ini" inputmode="decimal" placeholder="0,00">
       </label>
       <button type="button" id="salvar-saldo" class="secundario">Salvar saldo inicial</button>
+
       <h3>Instalar</h3>
       <button type="button" id="instalar" class="secundario" hidden>Instalar app</button>
-       <p class="ajuda" id="ajuda-instalar" hidden></p>
+      <p class="ajuda" id="ajuda-instalar" hidden></p>
 
       <h3>Cópia de segurança</h3>
       <p class="ajuda">Os dados ficam só neste aparelho. Exporte uma cópia de vez em quando.</p>

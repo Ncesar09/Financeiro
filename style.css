@@ -102,6 +102,8 @@ nav {
 }
 nav button { flex: 1; padding: 14px 4px; border: 0; background: transparent; color: #777; font-size: 0.95rem; }
 nav button.ativa { color: var(--roxo); font-weight: 700; box-shadow: inset 0 3px 0 var(--roxo); }
+
+/* Filtros da tela Mês */
 .filtros { display: flex; gap: 8px; margin: 12px 0; }
 .filtros button {
   flex: 1; padding: 10px; font-size: 15px;
@@ -116,4 +118,6 @@ nav button.ativa { color: var(--roxo); font-weight: 700; box-shadow: inset 0 3px
 .cartao.selecionado { outline: 3px solid #6a2c91; outline-offset: -3px; }
 .cartao.in.selecionado { outline-color: #2e7d32; }
 .cartao.out.selecionado { outline-color: #c62828; }
+
+/* Elementos com o atributo hidden precisam ficar escondidos mesmo com display definido acima */
 [hidden] { display: none !important; }
