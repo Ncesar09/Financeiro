@@ -121,3 +121,33 @@ nav button.ativa { color: var(--roxo); font-weight: 700; box-shadow: inset 0 3px
 
 /* Elementos com o atributo hidden precisam ficar escondidos mesmo com display definido acima */
 [hidden] { display: none !important; }
+
+/* ===== Aviso de vencimentos ===== */
+#alerta { padding: 10px 16px; font-size: 0.9rem; font-weight: 600; color: #fff; cursor: pointer; }
+#alerta.vencida { background: var(--vermelho); }
+#alerta.hoje { background: #111; }
+#alerta.aberta { background: var(--verde); }
+
+/* ===== Despesas por categoria ===== */
+#categorias .cat {
+  display: flex; justify-content: space-between; gap: 8px; width: 100%;
+  margin: 0 0 6px; padding: 10px; border: 1px solid var(--borda); border-radius: 8px;
+  text-align: left; color: #222;
+  background: linear-gradient(to right, #f3dede var(--pct), #fff var(--pct));
+}
+#categorias .cat.ativa { outline: 2px solid var(--vermelho); outline-offset: -2px; }
+.cat-val { white-space: nowrap; color: var(--vermelho); font-weight: 600; }
+
+/* ===== Gastos futuros ===== */
+#lista-futuros { list-style: none; margin: 0; padding: 0; }
+#lista-futuros li.sep { margin: 14px 0 6px; font-weight: 700; color: var(--roxo); }
+#lista-futuros li.fut {
+  display: grid; grid-template-columns: 46px 1fr auto auto 36px; gap: 8px; align-items: center;
+  background: #fff; border: 1px solid var(--borda); border-left-width: 4px;
+  border-radius: 8px; padding: 10px; margin-bottom: 8px;
+}
+li.fut.aberta  { border-left-color: var(--verde); }    li.fut.aberta .val  { color: var(--verde); }
+li.fut.hoje    { border-left-color: #111; }            li.fut.hoje .val    { color: #111; }
+li.fut.vencida { border-left-color: var(--vermelho); } li.fut.vencida .val { color: var(--vermelho); }
+.pagar { padding: 8px 10px; border: 1px solid var(--roxo); background: #fff; color: var(--roxo); border-radius: 8px; }
+nav button { font-size: 0.82rem; padding: 14px 2px; }

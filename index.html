@@ -16,6 +16,7 @@
 </head>
 <body>
   <header><h1>Controle Financeiro</h1></header>
+  <div id="alerta" role="button" tabindex="0" hidden></div>
 
   <main>
     <!-- TELA 1: LANÇAR -->
@@ -35,6 +36,10 @@
         <label>Valor (R$)
           <input type="text" id="valor" inputmode="decimal" placeholder="0,00" required>
         </label>
+        <label id="campo-cat">Categoria
+          <input type="text" id="cat" list="lista-cats" maxlength="30" placeholder="Ex.: Mercado, Farmácia">
+        </label>
+        <datalist id="lista-cats"></datalist>
         <button type="submit" class="principal">Salvar lançamento</button>
       </form>
       <p id="aviso" role="status"></p>
@@ -58,8 +63,35 @@
         <button type="button" data-filtro="in">Entradas</button>
         <button type="button" data-filtro="out">Despesas</button>
       </div>
+      <div id="categorias" hidden></div>
       <ul id="lista"></ul>
       <p id="vazio" class="vazio" hidden>Nenhum lançamento neste mês.</p>
+    </section>
+
+    <!-- TELA: GASTOS FUTUROS -->
+    <section id="tela-futuros" class="tela">
+      <h2>Gastos futuros</h2>
+      <form id="form-futuro" autocomplete="off">
+        <label>Descrição
+          <input type="text" id="f-desc" maxlength="70" placeholder="Ex.: Aluguel, Notebook" required>
+        </label>
+        <label>Valor de cada parcela (R$)
+          <input type="text" id="f-valor" inputmode="decimal" placeholder="0,00" required>
+        </label>
+        <label>Primeiro vencimento
+          <input type="date" id="f-venc" required>
+        </label>
+        <label>Quantos meses? (12 para conta fixa; o número de parcelas para compra parcelada)
+          <input type="text" id="f-qtd" inputmode="numeric" value="1">
+        </label>
+        <label>Categoria
+          <input type="text" id="f-cat" list="lista-cats" maxlength="30" placeholder="Ex.: Moradia">
+        </label>
+        <button type="submit" class="principal">Lançar nos meses</button>
+      </form>
+      <h3>A pagar</h3>
+      <ul id="lista-futuros"></ul>
+      <p id="vazio-futuros" class="vazio" hidden>Nenhum gasto futuro lançado.</p>
     </section>
 
     <!-- TELA 3: RESUMO -->
@@ -105,6 +137,7 @@
   <nav>
     <button type="button" data-tela="lancar" class="ativa">Lançar</button>
     <button type="button" data-tela="mes">Mês</button>
+    <button type="button" data-tela="futuros" id="nav-futuros">Futuros</button>
     <button type="button" data-tela="resumo">Resumo</button>
     <button type="button" data-tela="ajustes">Ajustes</button>
   </nav>
